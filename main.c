@@ -9,11 +9,26 @@
 
 #define DEFAULT_FILENAME "data.txt"
 
-void print_array(int *arr, int n) {
-    for (int i = 0; i < n; i++) {
-        printf("%d ", arr[i]);
+void print_stack(Stack* s) {
+    int size = get_size(s);
+    if (size == 0) return;
+    
+    int* temp_arr = malloc(size * sizeof(int));
+    
+    for (int i = 0; i < size; i++) {
+        temp_arr[i] = pop(s);
+    }
+    
+    for (int i = size - 1; i >= 0; i--) {
+        printf("%d ", temp_arr[i]);
     }
     printf("\n");
+    
+    for (int i = size - 1; i >= 0; i--) {
+        push(s, temp_arr[i]);
+    }
+    
+    free(temp_arr);
 }
 
 void process_input() {
@@ -37,44 +52,56 @@ void process_input() {
         return;
     }
     
-    int *arr = get_array(s);
-    
     printf("Исходный ряд: ");
-    print_array(arr, n);
+    print_stack(s);
     
-    write_to_file(DEFAULT_FILENAME, arr, n);
+    write_stack_to_file(DEFAULT_FILENAME, s);
     
-    insertion_sort(arr, n);
+    insertion_sort_stack(s);
     
     printf("Отсортированный ряд: ");
-    print_array(arr, n);
+    print_stack(s);
     
-    write_to_file("sorted_data.txt", arr, n);
+    write_stack_to_file("sorted_data.txt", s);
     
     free_stack(s);
 }
 
 void process_file(const char *filename) {
-    int *arr;
-    int n = read_from_file(filename, &arr);
+    Stack *s = create_stack(10);
+    int n = read_file_to_stack(filename, s);
+    
     if (n == 0) {
         printf("Файл пуст или не найден.\n");
+        free_stack(s);
         return;
     }
     
     printf("Предыдущий введенный ряд: ");
-    print_array(arr, n);
+    print_stack(s);
     
-    int *sorted_arr = malloc(n * sizeof(int));
-    for(int i = 0; i < n; i++) sorted_arr[i] = arr[i];
+    Stack *sorted_s = create_stack(10);
+    int size = get_size(s);
     
-    insertion_sort(sorted_arr, n);
+    Stack* temp = create_stack(10);
+    for (int i = 0; i < size; i++) {
+        int val = pop(s);
+        push(temp, val);
+    }
+    for (int i = 0; i < size; i++) {
+        int val = pop(temp);
+        push(s, val);
+        push(sorted_s, val);
+    }
+    free_stack(temp);
+    
+    insertion_sort_stack(sorted_s);
     
     printf("Отсортированный ряд: ");
-    print_array(sorted_arr, n);
+    print_stack(sorted_s);
     
-    free(arr);
-    free(sorted_arr);
+    free_stack(s);
+    free_stack(sorted_s);
 }
 
 int main(int argc, char *argv[]) {

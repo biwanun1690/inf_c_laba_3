@@ -1,7 +1,9 @@
 #ifndef SORT_H
 #define SORT_H
 
-void insertion_sort(int *arr, int n);
-void merge_sort(int *arr, int n);
+#include "stack.h"
+
+void insertion_sort_stack(Stack* s);
+void merge_sort_stack(Stack* s);
 
 #endif

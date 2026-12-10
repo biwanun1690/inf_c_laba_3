@@ -2,30 +2,13 @@
 #include <stdlib.h>
 #include <time.h>
 #include <sys/time.h>
+#include "stack.h"
 #include "sort.h"
 
 double get_time() {
     struct timeval tv;
     gettimeofday(&tv, NULL);
     return tv.tv_sec + tv.tv_usec / 1000000.0;
-}
-
-int read_from_file(const char *filename, int **arr) {
-    FILE *f = fopen(filename, "r");
-    if (!f) return 0;
-    int capacity = 10;
-    int *data = malloc(capacity * sizeof(int));
-    int n = 0;
-    while (fscanf(f, "%d", &data[n]) == 1) {
-        n++;
-        if (n >= capacity) {
-            capacity *= 2;
-            data = realloc(data, capacity * sizeof(int));
-        }
-    }
-    fclose(f);
-    *arr = data;
-    return n;
 }
 
 int main() {
@@ -41,26 +24,43 @@ int main() {
         char filename[50];
         sprintf(filename, "test_data_%d.txt", n);
         
-        int *arr1;
-        int read_n = read_from_file(filename, &arr1);
-        if (read_n == 0) continue;
+        Stack *s1 = create_stack(n);
+        FILE *data_file = fopen(filename, "r");
+        if (!data_file) continue;
         
-        int *arr2 = malloc(read_n * sizeof(int));
-        for(int j = 0; j < read_n; j++) arr2[j] = arr1[j];
+        int val;
+        while (fscanf(data_file, "%d", &val) == 1) {
+            push(s1, val);
+        }
+        fclose(data_file);
+        
+        Stack *s2 = create_stack(n);
+        Stack* temp = create_stack(n);
+        int size = get_size(s1);
+        for (int j = 0; j < size; j++) {
+            int v = pop(s1);
+            push(temp, v);
+        }
+        for (int j = 0; j < size; j++) {
+            int v = pop(temp);
+            push(s1, v);
+            push(s2, v);
+        }
+        free_stack(temp);
         
         double start = get_time();
-        insertion_sort(arr1, read_n);
+        insertion_sort_stack(s1);
         double time_ins = get_time() - start;
         
         start = get_time();
-        merge_sort(arr2, read_n);
+        merge_sort_stack(s2);
         double time_merge = get_time() - start;
         
-        fprintf(f, "%d,%f,%f\n", read_n, time_ins, time_merge);
-        printf("Протестирован файл: %s\n", filename);
+        fprintf(f, "%d,%f,%f\n", size, time_ins, time_merge);
+        printf("Протестирован файл: %s (размер: %d)\n", filename, size);
         
-        free(arr1);
-        free(arr2);
+        free_stack(s1);
+        free_stack(s2);
     }
     fclose(f);
     return 0;
