@@ -3,7 +3,7 @@
 #include <time.h>
 
 int main() {
-    int sizes[] = {1000, 5000, 10000, 20000, 50000, 100000};
+    int sizes[] = {1000, 3000, 5000, 10000, 20000, 30000};
     int num_sizes = sizeof(sizes) / sizeof(sizes[0]);
     srand(time(NULL));
     

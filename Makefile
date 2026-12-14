@@ -1,24 +1,33 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -std=c99
-OBJS = main.o stack.o sort.o file_io.o
-BENCHMARK_OBJS = benchmark.o stack.o sort.o
-GENERATE_OBJS = generate_test_data.o
+.PHONY: all clean
 
 all: lab3 benchmark generate_test_data
 
-lab3: $(OBJS)
-	$(CC) $(CFLAGS) -o lab3 $(OBJS)
-
-benchmark: $(BENCHMARK_OBJS)
-	$(CC) $(CFLAGS) -o benchmark.exe $(BENCHMARK_OBJS)
-
-generate_test_data: $(GENERATE_OBJS)
-	$(CC) $(CFLAGS) -o generate_test_data.exe $(GENERATE_OBJS)
-
-%.o: %.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
 clean:
-	rm -f *.o lab3.exe benchmark.exe generate_test_data.exe test_data_*.txt benchmark_results.csv benchmark_plot.png
+	rm -rf lab3 benchmark generate_test_data *.o test_data_*.txt benchmark_results.csv benchmark_plot.png
 
-.PHONY: all clean
+main.o: main.c
+	gcc -c -o main.o main.c
+
+stack.o: stack.c
+	gcc -c -o stack.o stack.c
+
+sort.o: sort.c
+	gcc -c -o sort.o sort.c
+
+file_io.o: file_io.c
+	gcc -c -o file_io.o file_io.c
+
+benchmark.o: benchmark.c
+	gcc -c -o benchmark.o benchmark.c
+
+generate_test_data.o: generate_test_data.c
+	gcc -c -o generate_test_data.o generate_test_data.c
+
+lab3: main.o stack.o sort.o file_io.o
+	gcc -o lab3 main.o stack.o sort.o file_io.o
+
+benchmark: benchmark.o stack.o sort.o
+	gcc -o benchmark benchmark.o stack.o sort.o
+
+generate_test_data: generate_test_data.o
+	gcc -o generate_test_data generate_test_data.o

@@ -4,111 +4,100 @@
 #include "stack.h"
 #include "sort.h"
 #include "file_io.h"
-#include <windows.h>
-#include <unistd.h>
 
 #define DEFAULT_FILENAME "data.txt"
 
-void print_stack(Stack* s) {
-    int size = get_size(s);
-    if (size == 0) return;
-    
-    int* temp_arr = malloc(size * sizeof(int));
-    
-    for (int i = 0; i < size; i++) {
-        temp_arr[i] = pop(s);
+int choose_sort_method() {
+    int choice = 0;
+    while (choice != 1 && choice != 2) {
+        printf("\nВыберите метод сортировки:\n");
+        printf("  1 - Прямое включение\n");
+        printf("  2 - Слияние\n");
+        printf("Ваш выбор: ");
+        
+        if (scanf("%d", &choice) != 1) {
+            printf("Ошибка ввода. Попробуйте ещё раз.\n");
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF);
+            choice = 0;
+        } else {
+            if (choice != 1 && choice != 2) {
+                printf("Неверный выбор. Введите 1 или 2.\n");
+            }
+        }
     }
-    
-    for (int i = size - 1; i >= 0; i--) {
-        printf("%d ", temp_arr[i]);
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+    return choice;
+}
+
+void apply_sort(Stack* stack, int method) {
+    if (method == 1) {
+        insertion_sort_stack(stack);
+    } else {
+        merge_sort_stack(stack);
     }
-    printf("\n");
-    
-    for (int i = size - 1; i >= 0; i--) {
-        push(s, temp_arr[i]);
-    }
-    
-    free(temp_arr);
 }
 
 void process_input() {
+    printf("Пользователь, ты дурачок :)\n");
     printf("Введите последовательность чисел через пробел:\n");
-    Stack *s = create_stack(10);
+    Stack *stack = create_stack();
     char line[4096];
     
     if (fgets(line, sizeof(line), stdin)) {
         char *token = strtok(line, " \n");
         while (token != NULL) {
-            int val = atoi(token);
-            push(s, val);
+            push(stack, atoi(token));
             token = strtok(NULL, " \n");
         }
     }
     
-    int n = get_size(s);
-    if (n == 0) {
+    if (is_empty(stack)) {
         printf("Пустой ввод.\n");
-        free_stack(s);
+        free_stack(stack);
         return;
     }
     
+    reverse_stack(stack);
+    
     printf("Исходный ряд: ");
-    print_stack(s);
+    print_stack(stack);
     
-    write_stack_to_file(DEFAULT_FILENAME, s);
+    write_stack_to_file(DEFAULT_FILENAME, stack);
     
-    insertion_sort_stack(s);
+    int method = choose_sort_method();
+    apply_sort(stack, method);
     
     printf("Отсортированный ряд: ");
-    print_stack(s);
+    print_stack(stack);
     
-    write_stack_to_file("sorted_data.txt", s);
+    write_stack_to_file("sorted_data.txt", stack);
     
-    free_stack(s);
+    free_stack(stack);
 }
 
 void process_file(const char *filename) {
-    Stack *s = create_stack(10);
-    int n = read_file_to_stack(filename, s);
-    
-    if (n == 0) {
+    Stack *stack = create_stack();
+    if (read_file_to_stack(filename, stack) == 0) {
         printf("Файл пуст или не найден.\n");
-        free_stack(s);
+        free_stack(stack);
         return;
     }
     
     printf("Предыдущий введенный ряд: ");
-    print_stack(s);
+    print_stack(stack);
     
-    Stack *sorted_s = create_stack(10);
-    int size = get_size(s);
-    
-    Stack* temp = create_stack(10);
-    for (int i = 0; i < size; i++) {
-        int val = pop(s);
-        push(temp, val);
-    }
-    for (int i = 0; i < size; i++) {
-        int val = pop(temp);
-        push(s, val);
-        push(sorted_s, val);
-    }
-    free_stack(temp);
-    
-    insertion_sort_stack(sorted_s);
+    int method = choose_sort_method();
+    apply_sort(stack, method);
     
     printf("Отсортированный ряд: ");
-    print_stack(sorted_s);
+    print_stack(stack);
     
-    free_stack(s);
-    free_stack(sorted_s);
+    free_stack(stack);
 }
 
 int main(int argc, char *argv[]) {
-
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
-
     if (argc == 3 && strcmp(argv[1], "--file") == 0) {
         process_file(argv[2]);
     } else {
