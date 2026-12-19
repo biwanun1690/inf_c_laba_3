@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <windows.h>
+#include <unistd.h>
 #include "stack.h"
 #include "sort.h"
 #include "file_io.h"
@@ -33,14 +35,16 @@ int choose_sort_method() {
 
 void apply_sort(Stack* stack, int method) {
     if (method == 1) {
+        printf("Применяется сортировка прямым включением...\n");
         insertion_sort_stack(stack);
     } else {
+        printf("Применяется сортировка слиянием...\n");
         merge_sort_stack(stack);
     }
+    reverse_stack(stack);
 }
 
 void process_input() {
-    printf("Пользователь, ты дурачок :)\n");
     printf("Введите последовательность чисел через пробел:\n");
     Stack *stack = create_stack();
     char line[4096];
@@ -59,7 +63,7 @@ void process_input() {
         return;
     }
     
-    reverse_stack(stack);
+    // reverse_stack(stack);
     
     printf("Исходный ряд: ");
     print_stack(stack);
@@ -97,7 +101,12 @@ void process_file(const char *filename) {
     free_stack(stack);
 }
 
+
 int main(int argc, char *argv[]) {
+
+    SetConsoleCP(65001);
+    SetConsoleOutputCP(65001);
+
     if (argc == 3 && strcmp(argv[1], "--file") == 0) {
         process_file(argv[2]);
     } else {

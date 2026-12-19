@@ -34,25 +34,16 @@ void free_stack(Stack* stack) {
     free(stack);
 }
 
-int get_size(Stack* stack) {
-    int count = 0;
-    Elem* curr = stack->head;
-    while (curr != NULL) {
-        count++;
-        curr = curr->next;
-    }
-    return count;
-}
-
 void reverse_stack(Stack* stack) {
-    Elem* prev = NULL;
-    Elem* curr = stack->head;
-    Elem* next = NULL;
-    while (curr != NULL) {
-        next = curr->next;
-        curr->next = prev;
-        prev = curr;
-        curr = next;
+    Stack* temp = create_stack();
+    
+    while (!is_empty(stack)) {
+        push(temp, pop(stack));
     }
-    stack->head = prev;
+    
+    while (!is_empty(temp)) {
+        push(stack, pop(temp));
+    }
+    
+    free_stack(temp);
 }

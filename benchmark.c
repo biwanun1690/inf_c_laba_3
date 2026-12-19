@@ -13,18 +13,18 @@ double get_time() {
 
 Stack* copy_stack(Stack* src) {
     Stack* dst = create_stack();
-    int size = get_size(src);
-    int* arr = (int*)malloc(size * sizeof(int));
-    Elem* curr = src->head;
+    Stack* temp = create_stack();
     
-    for(int i = 0; i < size; i++) {
-        arr[i] = curr->data;
-        curr = curr->next;
+    while (!is_empty(src)) {
+        push(temp, pop(src));
     }
-    for(int i = size - 1; i >= 0; i--) {
-        push(dst, arr[i]);
+    while (!is_empty(temp)) {
+        int val = pop(temp);
+        push(src, val);
+        push(dst, val);
     }
-    free(arr);
+    
+    free_stack(temp);
     return dst;
 }
 
@@ -47,18 +47,13 @@ int main() {
         
         FILE *test = fopen(filename, "r");
         if (!test) {
-            printf("Пропуск: файл %s не найден. Запустите generate_test_data.exe\n", filename);
+            printf("Пропуск: файл %s не найден\n", filename);
             continue;
         }
         fclose(test);
         
         Stack *s1 = create_stack();
         FILE *data_file = fopen(filename, "r");
-        if (!data_file) {
-            printf("Ошибка открытия %s\n", filename);
-            continue;
-        }
-        
         int val;
         while (fscanf(data_file, "%d", &val) == 1) {
             push(s1, val);

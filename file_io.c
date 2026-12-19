@@ -3,16 +3,25 @@
 #include <stdlib.h>
 
 void print_stack(Stack* stack) {
-    Elem* curr = stack->head;
-    if (curr == NULL) {
+    if (is_empty(stack)) {
         printf("Пусто\n");
         return;
     }
-    while (curr != NULL) {
-        printf("%d ", curr->data);
-        curr = curr->next;
+    
+    Stack* temp = create_stack();
+    
+    while (!is_empty(stack)) {
+        push(temp, pop(stack));
+    }
+    
+    while (!is_empty(temp)) {
+        int val = pop(temp);
+        printf("%d ", val);
+        push(stack, val);
     }
     printf("\n");
+    
+    free_stack(temp);
 }
 
 void write_stack_to_file(const char *filename, Stack* stack) {
@@ -21,12 +30,21 @@ void write_stack_to_file(const char *filename, Stack* stack) {
         perror("Ошибка открытия файла для записи");
         return;
     }
-    Elem* curr = stack->head;
-    while (curr != NULL) {
-        fprintf(f, "%d ", curr->data);
-        curr = curr->next;
+    
+    Stack* temp = create_stack();
+    
+    while (!is_empty(stack)) {
+        push(temp, pop(stack));
+    }
+    
+    while (!is_empty(temp)) {
+        int val = pop(temp);
+        fprintf(f, "%d ", val);
+        push(stack, val);
     }
     fprintf(f, "\n");
+    
+    free_stack(temp);
     fclose(f);
 }
 
@@ -41,6 +59,6 @@ int read_file_to_stack(const char *filename, Stack* stack) {
     }
     fclose(f);
     
-    reverse_stack(stack);
+    // reverse_stack(stack);
     return count;
 }
