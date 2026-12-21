@@ -29,19 +29,19 @@ void insertion_sort_stack(Stack* stack) {
     free_stack(sorted);
 }
 
-static void split_stack(Stack* stack, Stack* first, Stack* second) {
-    int size = get_size(stack);
-    int half = size / 2;
-    
-    for (int i = 0; i < half; i++) {
-        push(first, pop(stack));
-    }
+void split_stack(Stack* stack, Stack* first, Stack* second) {
+    int toggle = 0;
     while (!is_empty(stack)) {
-        push(second, pop(stack));
+        if (toggle == 0) {
+            push(first, pop(stack));
+        } else {
+            push(second, pop(stack));
+        }
+        toggle = 1 - toggle;
     }
 }
 
-static void merge_sorted_stacks(Stack* first, Stack* second, Stack* result) {
+void merge_sorted_stacks(Stack* first, Stack* second, Stack* result) {
     Stack* temp = create_stack();
     
     while (!is_empty(first) && !is_empty(second)) {
@@ -66,8 +66,15 @@ static void merge_sorted_stacks(Stack* first, Stack* second, Stack* result) {
     free_stack(temp);
 }
 
-static void merge_sort_recursive(Stack* stack) {
-    if (is_empty(stack) || get_size(stack) <= 1) return;
+void merge_sort_recursive(Stack* stack) {
+    if (is_empty(stack)) return;
+    
+    int val = pop(stack);
+    if (is_empty(stack)) {
+        push(stack, val);
+        return;
+    }
+    push(stack, val);
     
     Stack* first = create_stack();
     Stack* second = create_stack();

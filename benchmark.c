@@ -37,7 +37,7 @@ int main() {
     fprintf(f, "Size,InsertionSort,MergeSort\n");
     fflush(f);
     
-    int sizes[] = {1000, 3000, 5000, 10000, 20000, 30000};
+    int sizes[] = {10, 100, 200, 300, 500, 1000, 3000, 5000, 10000, 20000, 30000, 100000};
     int num_sizes = sizeof(sizes) / sizeof(sizes[0]);
     
     for (int i = 0; i < num_sizes; i++) {

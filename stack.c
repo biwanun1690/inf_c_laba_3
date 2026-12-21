@@ -34,6 +34,7 @@ void free_stack(Stack* stack) {
     free(stack);
 }
 
+
 void reverse_stack(Stack* stack) {
     Stack* temp = create_stack();
     
