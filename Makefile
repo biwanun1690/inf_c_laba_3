@@ -3,7 +3,7 @@
 all: lab3 benchmark generate_test_data
 
 clean:
-	rm -rf lab3 benchmark generate_test_data *.o test_data_*.txt benchmark_results.csv benchmark_plot.png
+	rm -rf lab3 benchmark generate_test_data *.o *.exe test_data results benchmark_results.csv benchmark_plot.png
 
 main.o: main.c
 	gcc -c -o main.o main.c
@@ -27,7 +27,7 @@ lab3: main.o stack.o sort.o file_io.o
 	gcc -o lab3 main.o stack.o sort.o file_io.o
 
 benchmark: benchmark.o stack.o sort.o
-	gcc -o benchmark benchmark.o stack.o sort.o
+	gcc -o benchmark benchmark.o stack.o sort.o -lm
 
 generate_test_data: generate_test_data.o
 	gcc -o generate_test_data generate_test_data.o

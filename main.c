@@ -9,6 +9,13 @@
 
 #define DEFAULT_FILENAME "data.txt"
 
+void reverse_stack(Stack* stack) {
+    Stack* temp = (Stack*)malloc(sizeof(Stack)); temp->head = NULL;
+    while (stack->head != NULL) push(temp, pop(stack));
+    while (temp->head != NULL) push(stack, pop(temp));
+    while (temp->head != NULL) {pop(temp);} free(temp);
+}
+
 int choose_sort_method() {
     int choice = 0;
     while (choice != 1 && choice != 2) {
@@ -46,7 +53,7 @@ void apply_sort(Stack* stack, int method) {
 
 void process_input() {
     printf("Введите последовательность чисел через пробел:\n");
-    Stack *stack = create_stack();
+    Stack* stack = (Stack*)malloc(sizeof(Stack)); stack->head = NULL;
     char line[4096];
     
     if (fgets(line, sizeof(line), stdin)) {
@@ -57,14 +64,12 @@ void process_input() {
         }
     }
     
-    if (is_empty(stack)) {
+    if (stack->head == NULL) {
         printf("Пустой ввод.\n");
-        free_stack(stack);
+        while (stack->head != NULL) {pop(stack);} free(stack);
         return;
     }
-    
-    // reverse_stack(stack);
-    
+        
     printf("Исходный ряд: ");
     print_stack(stack);
     
@@ -78,14 +83,14 @@ void process_input() {
     
     write_stack_to_file("sorted_data.txt", stack);
     
-    free_stack(stack);
+    while (stack->head != NULL) {pop(stack);} free(stack);
 }
 
-void process_file(const char *filename) {
-    Stack *stack = create_stack();
+void process_file(char filename[]) {
+    Stack* stack = (Stack*)malloc(sizeof(Stack)); stack->head = NULL;
     if (read_file_to_stack(filename, stack) == 0) {
         printf("Файл пуст или не найден.\n");
-        free_stack(stack);
+        while (stack->head != NULL) {pop(stack);} free(stack);
         return;
     }
     
@@ -98,9 +103,8 @@ void process_file(const char *filename) {
     printf("Отсортированный ряд: ");
     print_stack(stack);
     
-    free_stack(stack);
+    while (stack->head != NULL) {pop(stack);} free(stack);
 }
-
 
 int main(int argc, char *argv[]) {
 

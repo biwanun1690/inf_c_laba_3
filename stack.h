@@ -10,11 +10,7 @@ typedef struct {
     Elem* head;
 } Stack;
 
-Stack* create_stack(void);
-void push(Stack* stack, int value);
+void push(Stack* stack, int val);
 int pop(Stack* stack);
-int is_empty(Stack* stack);
-void free_stack(Stack* stack);
-void reverse_stack(Stack* stack);
 
 #endif

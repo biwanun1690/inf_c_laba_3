@@ -1,95 +1,84 @@
 #include "sort.h"
 #include <stdlib.h>
 
+int peek(Stack* stack) {
+    if (stack->head == NULL) return -1;
+    
+    int val = pop(stack);
+    push(stack, val);
+    return val;
+}
+
 void insertion_sort_stack(Stack* stack) {
-    if (is_empty(stack)) return;
+    if (stack->head == NULL) return;
     
-    Stack* sorted = create_stack();
-    Stack* temp = create_stack();
+    Stack* sorted = (Stack*)malloc(sizeof(Stack)); sorted->head = NULL;
+    Stack* temp = (Stack*)malloc(sizeof(Stack)); temp->head = NULL;
     
-    while (!is_empty(stack)) {
+    while (stack->head != NULL) {
         int val = pop(stack);
         
-        while (!is_empty(sorted) && sorted->head->data < val) {
-            push(temp, pop(sorted));
-        }
+        while (sorted->head != NULL && peek(sorted) < val) push(temp, pop(sorted));
         
         push(sorted, val);
         
-        while (!is_empty(temp)) {
-            push(sorted, pop(temp));
-        }
+        while (temp->head != NULL) push(sorted, pop(temp));
     }
     
-    while (!is_empty(sorted)) {
-        push(stack, pop(sorted));
-    }
+    while (sorted->head != NULL) push(stack, pop(sorted));
     
-    free_stack(temp);
-    free_stack(sorted);
+    while (temp->head != NULL) {pop(temp);} free(temp);
+    while (sorted->head != NULL) {pop(sorted);} free(sorted);
 }
 
 void split_stack(Stack* stack, Stack* first, Stack* second) {
     int toggle = 0;
-    while (!is_empty(stack)) {
-        if (toggle == 0) {
+    while (stack->head != NULL) {
+        if (toggle == 0)
             push(first, pop(stack));
-        } else {
+        else
             push(second, pop(stack));
-        }
         toggle = 1 - toggle;
     }
 }
 
-void merge_sorted_stacks(Stack* first, Stack* second, Stack* result) {
-    Stack* temp = create_stack();
+void merge_sorted_stacks(Stack* first, Stack* second, Stack* ans) {
+    Stack* temp = (Stack*)malloc(sizeof(Stack)); temp->head = NULL;
     
-    while (!is_empty(first) && !is_empty(second)) {
-        if (first->head->data <= second->head->data) {
+    while (first->head != NULL && second->head != NULL) {
+        if (peek(first) <= peek(second))
             push(temp, pop(first));
-        } else {
+        else
             push(temp, pop(second));
-        }
     }
     
-    while (!is_empty(first)) {
-        push(temp, pop(first));
-    }
-    while (!is_empty(second)) {
-        push(temp, pop(second));
-    }
+    while (first->head != NULL) push(temp, pop(first));
+    while (second->head != NULL) push(temp, pop(second));
     
-    while (!is_empty(temp)) {
-        push(result, pop(temp));
-    }
-    
-    free_stack(temp);
+    while (temp->head != NULL) push(ans, pop(temp));
+    while (temp->head != NULL) {pop(temp);} free(temp);
 }
 
-void merge_sort_recursive(Stack* stack) {
-    if (is_empty(stack)) return;
+void merge_sort_stack(Stack* stack) {
+    if (stack->head == NULL) return;
     
     int val = pop(stack);
-    if (is_empty(stack)) {
-        push(stack, val);
+    if (stack->head == NULL) {
+        push(stack, val); 
         return;
     }
     push(stack, val);
     
-    Stack* first = create_stack();
-    Stack* second = create_stack();
+    Stack* first = (Stack*)malloc(sizeof(Stack)); first->head = NULL;
+    Stack* second = (Stack*)malloc(sizeof(Stack)); second->head = NULL;
     
     split_stack(stack, first, second);
     
-    merge_sort_recursive(first);
-    merge_sort_recursive(second);
+    merge_sort_stack(first);
+    merge_sort_stack(second);
     
     merge_sorted_stacks(first, second, stack);
     
-    free_stack(first);
-    free_stack(second);
-}
-
-void merge_sort_stack(Stack* stack) {
-    merge_sort_recursive(stack);
+    while (first->head != NULL) {pop(first);} free(first);
+    while (second->head != NULL) {pop(second);} free(second);
 }
