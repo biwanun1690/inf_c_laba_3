@@ -9,6 +9,7 @@ int peek(Stack* stack) { // return stack->head->data;
     return val;
 }
 
+
 void insertion_sort_stack(Stack* stack) {
     if (stack->head == NULL) return;
     
