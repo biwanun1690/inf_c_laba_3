@@ -1,37 +1,15 @@
 *.exe
+*.o
 *.out
 
-*.o
-
-*.d
-*.pdb
-
+data.txt
+sorted_data.txt
 benchmark_results.csv
 benchmark_plot.png
-sorted_data.txt
-data.txt
 
-test_data_*.txt
 test_data/
 results/
 
 venv/
 __pycache__/
 *.pyc
-
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-.DS_Store
-Thumbs.db
-desktop.ini
-
-lab3
-lab3.exe
-benchmark
-benchmark.exe
-generate_test_data
-generate_test_data.exe
