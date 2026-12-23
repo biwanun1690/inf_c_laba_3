@@ -133,6 +133,5 @@ int main(void) {
         }
     }
     fclose(csv);
-    printf("\nГотово: results/benchmark_results.csv\n");
     return 0;
 }

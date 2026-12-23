@@ -9,7 +9,3 @@ benchmark_plot.png
 
 test_data/
 results/
-
-venv/
-__pycache__/
-*.pyc

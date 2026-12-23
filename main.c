@@ -42,10 +42,8 @@ int choose_sort_method() {
 
 void apply_sort(Stack* stack, int method) {
     if (method == 1) {
-        printf("Применяется сортировка прямым включением...\n");
         insertion_sort_stack(stack);
     } else {
-        printf("Применяется сортировка слиянием...\n");
         merge_sort_stack(stack);
     }
     reverse_stack(stack);
