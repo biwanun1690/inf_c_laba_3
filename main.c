@@ -107,13 +107,25 @@ void process_file(char filename[]) {
 }
 
 int main(int argc, char *argv[]) {
-
     SetConsoleCP(65001);
     SetConsoleOutputCP(65001);
 
-    if (argc == 3 && strcmp(argv[1], "--file") == 0) {
-        process_file(argv[2]);
-    } else {
+    if (argc > 1) {
+        if (argc == 3 && strcmp(argv[1], "--file") == 0) {
+            process_file(argv[2]);
+        }
+        else if (argc > 3) {
+            fprintf(stderr, "Ошибка: слишком много аргументов.\n");
+            fprintf(stderr, "Использование: %s [--file <имя_файла>]\n", argv[0]);
+            return 1;
+        }
+        else {
+            fprintf(stderr, "Ошибка: неизвестный флаг '%s'.\n", argv[1]);
+            fprintf(stderr, "Использование: %s [--file <имя_файла>]\n", argv[0]);
+            return 1;
+        }
+    }
+    else {
         int repeat;
         do {
             process_input();

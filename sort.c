@@ -1,7 +1,7 @@
 #include "sort.h"
 #include <stdlib.h>
 
-int peek(Stack* stack) {
+int peek(Stack* stack) { // return stack->head->data;
     if (stack->head == NULL) return -1;
     
     int val = pop(stack);
